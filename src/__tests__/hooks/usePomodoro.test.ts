@@ -487,6 +487,32 @@ describe('usePomodoro completed count', () => {
         });
     });
 
+    it('resumes from where it was paused, ignoring the paused time', () => {
+        mockStorage = { pomodoro: 25, shortBreak: 5, longBreak: 15, pomodoroToday: 0 };
+        const { result } = renderHook(() => usePomodoro('testplace', 'Test Title'));
+
+        act(() => result.current.setIsActive(true));
+        for (let i = 0; i < 3; i++) {
+            act(() => {
+                jest.advanceTimersByTime(1000);
+            });
+        }
+        expect(result.current.secondsLeft).toBe(25 * 60 - 3);
+
+        act(() => result.current.setIsActive(false));
+        // Ten minutes go by while paused
+        act(() => {
+            jest.advanceTimersByTime(10 * 60 * 1000);
+        });
+        expect(result.current.secondsLeft).toBe(25 * 60 - 3);
+
+        act(() => result.current.setIsActive(true));
+        act(() => {
+            jest.advanceTimersByTime(1000);
+        });
+        expect(result.current.secondsLeft).toBe(25 * 60 - 4);
+    });
+
     it('legacy data without pomodoroToday counts from 1 instead of NaN', () => {
         mockStorage = { pomodoro: 1, shortBreak: 5, longBreak: 15 } as PomodoroSetting;
         completePomodoro();

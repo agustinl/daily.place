@@ -57,9 +57,16 @@ export const usePomodoro = (name: string, title: string): UsePomodoroReturn => {
 
     const [mode, setModeState] = useState<PomodoroModeValue>(POMODORO_MODES[0].value);
     const [secondsLeft, setSecondsLeft] = useState(storage?.pomodoro * 60);
-    const [isActive, setIsActive] = useState(false);
+    const [isActive, setIsActiveState] = useState(false);
     const [sound, setSound] = useState<HTMLAudioElement | null>(null);
     const [previousTimestamp, setPreviousTimestamp] = useState<number | null>(null);
+
+    // Starting or pausing drops the last tick's timestamp, so a resumed timer counts from
+    // where it was paused instead of subtracting the time it spent paused
+    const setIsActive = useCallback((active: boolean) => {
+        setPreviousTimestamp(null);
+        setIsActiveState(active);
+    }, []);
 
     // Initialize sound
     useEffect(() => {
